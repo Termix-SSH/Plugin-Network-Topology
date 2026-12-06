@@ -42,6 +42,18 @@ describe("GET /", () => {
 });
 
 describe("POST /", () => {
+  it("keeps a host's highlight color for its own user", async () => {
+    const topology = {
+      nodes: [{ data: { id: "host-1", color: "#ef4444" } }],
+      edges: [],
+    };
+    await server.request("POST", "/", { user: "user-1", body: { topology } });
+
+    const own = await server.request("GET", "/", { user: "user-1" });
+    expect(own.body.nodes[0].data.color).toBe("#ef4444");
+    const other = await server.request("GET", "/", { user: "user-2" });
+    expect(other.body).toBeNull();
+  });
   it("saves and overwrites the topology", async () => {
     const first = await server.request("POST", "/", {
       body: { topology: { nodes: [], edges: [] } },
